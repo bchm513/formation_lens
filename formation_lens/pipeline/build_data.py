@@ -7,11 +7,15 @@ player and the ball, phases, possession and events. Also writes dashboard/data/i
 Coordinates: metres, pitch centre = (0, 0). The home team always attacks left to right (+x),
 in both halves, so +y is the home team's left.
 
-Usage:  python build_data.py [match_id ...]     (no ids = all matches in matches.json)
+Usage:  python build_data.py [match_id ...] [--force]
+        no ids = every match in matches.json; matches already in dashboard/data are skipped unless --force.
+        Downloads retry automatically if GitHub drops the connection; rerunning resumes where it stopped.
 """
 import json, sys, time
 from pathlib import Path
-from urllib.request import urlretrieve
+import shutil
+from urllib.request import Request, urlopen
+from urllib.error import URLError, HTTPError
 import numpy as np
 import pandas as pd
 
@@ -24,11 +28,28 @@ STEP = 5          # keep every 5th frame: 10 fps -> 2 Hz
 MISSING = -9999   # sentinel for "no position"
 
 
+def download(url, path, tries=6):
+    """Download to a temp file, then rename, retrying with backoff if GitHub drops the connection."""
+    tmp = path.with_suffix(path.suffix + '.part')
+    for k in range(tries):
+        try:
+            req = Request(url, headers={'User-Agent': 'formation-lens-pipeline/1.0 (+https://github.com/SkillCorner/opendata)'})
+            with urlopen(req, timeout=120) as r, open(tmp, 'wb') as f:
+                shutil.copyfileobj(r, f, 1 << 20)
+            tmp.replace(path)
+            return
+        except (URLError, HTTPError, ConnectionError, TimeoutError, OSError) as e:
+            wait = 2 ** k
+            print(f'  download failed ({e.__class__.__name__}: {e}); retry {k + 1}/{tries} in {wait}s', flush=True)
+            time.sleep(wait)
+    raise RuntimeError(f'Could not download {url} after {tries} tries. Check your connection and run the script again; finished files are kept.')
+
+
 def fetch(mid, name, lfs=False):
     CACHE.mkdir(parents=True, exist_ok=True)
     path = CACHE / f'{mid}_{name}'
     if not path.exists():
-        urlretrieve(f'{LFS if lfs else RAW}/matches/{mid}/{mid}_{name}', path)
+        download(f'{LFS if lfs else RAW}/matches/{mid}/{mid}_{name}', path)
     assert path.stat().st_size > 1000, f'{path} looks like a Git LFS pointer, not data'
     return path
 
@@ -142,10 +163,31 @@ def build(mid):
 
 
 if __name__ == '__main__':
-    ids = [int(a) for a in sys.argv[1:]] or [m['id'] for m in json.load(open(urlretrieve(f'{RAW}/matches.json', CACHE.mkdir(parents=True, exist_ok=True) or CACHE / 'matches.json')[0]))]
-    index = []
+    args = [a for a in sys.argv[1:] if not a.startswith('--')]
+    force = '--force' in sys.argv
+    CACHE.mkdir(parents=True, exist_ok=True)
+    if args:
+        ids = [int(a) for a in args]
+    else:
+        download(f'{RAW}/matches.json', CACHE / 'matches.json')
+        ids = [m['id'] for m in json.load(open(CACHE / 'matches.json'))]
+    idx_path = OUT / 'index.js'
+    index = {}
+    if idx_path.exists():   # keep matches built earlier
+        index = {m['id']: m for m in json.loads(idx_path.read_text().split('=', 1)[1].rstrip().rstrip(';'))}
+    failed = []
     for mid in ids:
-        t = time.time(); info = build(mid); index.append(info)
+        if not force and (OUT / f'{mid}.js').exists() and mid in index:
+            print(f'{mid}: already built, skipping (use --force to rebuild)')
+            continue
+        t = time.time()
+        try:
+            info = build(mid)
+        except Exception as e:
+            print(f'{mid}: FAILED - {e}', flush=True); failed.append(mid); continue
+        index[mid] = info
         print(info, f'{time.time() - t:.0f}s', flush=True)
-    index.sort(key=lambda m: m['date'], reverse=True)
-    (OUT / 'index.js').write_text('window.SC_INDEX = %s;\n' % json.dumps(index, indent=1, default=lambda o: o.item() if hasattr(o, 'item') else str(o)))
+        OUT.mkdir(parents=True, exist_ok=True)
+        idx_path.write_text('window.SC_INDEX = %s;\n' % json.dumps(sorted(index.values(), key=lambda m: m['date'], reverse=True), indent=1, default=lambda o: o.item() if hasattr(o, 'item') else str(o)))
+    if failed:
+        print(f'\n{len(failed)} match(es) failed: {failed}. Run the script again to retry them.')

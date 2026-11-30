@@ -1,0 +1,11 @@
+{
+  "name": "formation-lens",
+  "version": "2.0.0",
+  "description": "Interactive formation analysis dashboard on SkillCorner open data",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "build-data": "python pipeline/build_data.py"
+  },
+  "license": "MIT"
+}
