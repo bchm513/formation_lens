@@ -116,3 +116,6 @@ To add matches SkillCorner publishes later, run `python pipeline/build_data.py`.
 ## Changes in v3.1
 - Players in a different line from their listed role: **yellow-green ▲ = higher**, **red ▼ = deeper**, in the team cards and on the pitch in every view.
 - Every view other than Match view shows a **live mini-pitch** in the bottom-right corner (players and ball, moving with the timeline). Click it to go back to the match view, or press "–" to fold it away.
+
+## Changes in v3.2
+- Every live view now has the same layout: main content on the left and a narrow column on the right, with the live mini-pitch docked at the bottom of that column, so it never covers anything. The right column holds each view's side information: Phase × zone and Formation flow show what is happening now, Shape morph lists each team's shape per phase, and Zone map, Before / after and Turnovers keep their panels. Folding the mini-pitch away gives that space back to the panel.

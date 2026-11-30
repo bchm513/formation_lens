@@ -515,4 +515,24 @@ body:not([data-view="match"]) .mvonly { display: none !important; }
 .minilive.min svg { display: none; }
 .minilive.min .mlbar span::before { content: ''; }
 /* leave room under the side panels so the mini-pitch doesn't cover them */
-.zside, .baside, .tside { max-height: calc(100% - 158px); align-self: start; }
+
+
+/* v3.3: every live view = main content + a right column; the mini-pitch docks at the bottom of that column */
+.pitchwrap { --rcw: clamp(176px, 15vw, 236px); --minih: calc(var(--rcw) * 0.673 + 30px); }
+.vsplit { display: grid; grid-template-columns: minmax(0, 1fr) var(--rcw); gap: 10px; height: 100%; }
+.vleft { min-height: 0; min-width: 0; display: flex; flex-direction: column; }
+.vleft > .lgrid, .vleft > .fwrap, .vleft > .mpitch { flex: 1; min-height: 0; }
+.vleft > svg { flex: 1; min-height: 0; width: 100%; }
+.vright { min-height: 0; display: flex; flex-direction: column; padding-bottom: calc(var(--minih) + 6px); }
+body.minifold .vright { padding-bottom: 30px; }
+.vpanel { flex: 1; min-height: 0; overflow: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px; font-size: 11px; }
+.vpanel h4 { margin: 0 0 5px; font-size: 12px; }
+.vpanel .sidepitch { width: 100%; }
+.nowline { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin: 2px 0; }
+.nowline .tdot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.mteam { margin-bottom: 8px; } .mteam h4 { color: var(--tc); }
+.mline { display: flex; justify-content: space-between; align-items: center; padding: 2px 5px; border-radius: 4px; margin-bottom: 2px; color: var(--muted); }
+.mline.on { background: color-mix(in srgb, var(--tc) 18%, transparent); color: var(--text); box-shadow: inset 3px 0 0 var(--tc); }
+.mline .fchip { font-size: 10px; }
+.minilive { width: var(--rcw); right: 10px; bottom: 4px; box-sizing: border-box; }
+.minilive.min { width: var(--rcw); }
