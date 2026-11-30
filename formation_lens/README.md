@@ -112,3 +112,7 @@ To add matches SkillCorner publishes later, run `python pipeline/build_data.py`.
 - **Smoothed** replaces Shape: each player's team-relative position averaged over the last 5–60 s (slider), centred on the team now, so it moves with play.
 - **Fits a 100% browser window:** text sizes to the space available, so both team cards show in full without scrolling on common laptop and desktop windows (1366×700 and up). Fixed the layout that hid the pitch on narrower windows.
 - The role table no longer shifts as the numbers above it change. Players in a different line from their listed role are marked in green in the table and on the pitch, the same way. The selected player is ringed in white.
+
+## Changes in v3.1
+- Players in a different line from their listed role: **yellow-green ▲ = higher**, **red ▼ = deeper**, in the team cards and on the pitch in every view.
+- Every view other than Match view shows a **live mini-pitch** in the bottom-right corner (players and ball, moving with the timeline). Click it to go back to the match view, or press "–" to fold it away.

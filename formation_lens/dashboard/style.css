@@ -493,3 +493,26 @@ body:not([data-view="match"]) .mvonly { display: none !important; }
 .tcard .roles td { height: 1.68em; }
 
 [hidden] { display: none !important; }
+
+/* v3.2: higher = yellow-green, deeper = red, everywhere */
+:root { --up: #b8f05a; --down: #ff6b6b; }
+.tcard .roles tr.special.up td { background: rgba(184,240,90,.15); }
+.tcard .roles tr.special.up td:first-child { box-shadow: inset 3px 0 0 var(--up); }
+.tcard .roles tr.special.down td { background: rgba(255,107,107,.16); }
+.tcard .roles tr.special.down td:first-child { box-shadow: inset 3px 0 0 var(--down); }
+.tcard .roles tr.special.up .flag { color: var(--up); }
+.tcard .roles tr.special.down .flag { color: var(--down); }
+.sw2.up { background: rgba(184,240,90,.4); border-color: var(--up); }
+.sw2.down { background: rgba(255,107,107,.4); border-color: var(--down); margin-left: .2em; }
+.ppflag.down { background: rgba(255,107,107,.15); color: #ff9c9c; }
+/* live mini-pitch in the corner of the other views */
+.minilive { position: absolute; right: 14px; bottom: 8px; width: clamp(150px, 17%, 205px); z-index: 7; background: rgba(14,18,20,.94); border: 1px solid var(--line); border-radius: 8px; padding: 4px 4px 2px; cursor: pointer; box-shadow: 0 6px 20px rgba(0,0,0,.45); }
+.minilive:hover { border-color: var(--accent); }
+.minilive svg { width: 100%; display: block; aspect-ratio: 110 / 74; }
+.mlbar { display: flex; justify-content: space-between; align-items: center; font-size: 10px; color: var(--muted); padding: 1px 2px 0; }
+.mlmin { background: none; border: 1px solid var(--line); color: var(--muted); border-radius: 4px; width: 18px; height: 16px; line-height: 12px; padding: 0; cursor: pointer; }
+.minilive.min { width: auto; padding: 3px 4px; }
+.minilive.min svg { display: none; }
+.minilive.min .mlbar span::before { content: ''; }
+/* leave room under the side panels so the mini-pitch doesn't cover them */
+.zside, .baside, .tside { max-height: calc(100% - 158px); align-self: start; }
