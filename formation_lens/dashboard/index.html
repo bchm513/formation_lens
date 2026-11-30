@@ -25,6 +25,7 @@
   <button data-tab="flow" role="tab">Formation flow</button>
   <button data-tab="ba" role="tab">Before / after</button>
   <button data-tab="turnovers" role="tab">Turnovers</button>
+  <span class="tabsep"></span>
   <button data-tab="profile" role="tab">Team profile</button>
   <button data-tab="about" role="tab">Method &amp; data</button>
 </nav>
@@ -39,24 +40,27 @@
     <section>
       <h3>Positions <button class="info" data-explain="positions" aria-label="About positions">i</button></h3>
       <div class="seg" id="modeSeg">
-        <button data-v="live">Live</button><button data-v="absolute">Average</button><button data-v="shape" class="on">Shape</button>
+        <button data-v="live" class="on">Live</button><button data-v="shape">Smoothed</button><button data-v="absolute">Average</button>
       </div>
-      <label class="chk" id="followWrap"><input type="checkbox" id="followChk" checked>Follow play<button class="info" data-explain="follow">i</button></label>
-      <p class="hint" id="modeHint">Average shape: each frame is measured from the team's centre, then averaged, so the block moving up or down doesn't blur the formation.</p>
+      <div id="smoothWrap" class="smooth" hidden>
+        <label for="smoothRange">Smoothing <b id="smoothVal">15 s</b></label>
+        <input type="range" id="smoothRange" min="5" max="60" step="5" value="15">
+      </div>
+      <p class="hint" id="modeHint">Live: where every player is right now. The formation is identified from these positions.</p>
     </section>
     <section>
       <h3>Averaging window <button class="info" data-explain="window" aria-label="About the window">i</button></h3>
       <select id="windowSel">
-        <option value="15">15 seconds</option><option value="30">30 seconds</option><option value="60">1 minute</option>
-        <option value="120" selected>2 minutes</option><option value="300">5 minutes</option><option value="600">10 minutes</option>
+        <option value="30">30 seconds</option><option value="60">1 minute</option><option value="120">2 minutes</option>
+        <option value="300" selected>5 minutes</option><option value="600">10 minutes</option>
         <option value="900">15 minutes</option><option value="2700">45 minutes</option>
       </select>
     </section>
     <section>
       <h3>Phase <button class="info" data-explain="phase" aria-label="About phases">i</button></h3>
       <select id="phaseSel">
-        <option value="open" selected>Open play (no set plays)</option>
-        <option value="all">All play</option>
+        <option value="all" selected>All play</option>
+        <option value="open">Open play (no set plays)</option>
         <optgroup label="In possession">
           <option value="ip">All in possession</option><option value="build_up">Build-up</option><option value="create">Create</option>
           <option value="finish">Finish</option><option value="direct">Direct</option>
@@ -79,7 +83,7 @@
         <button data-v="all" class="on">All</button><button data-v="0">Own ⅓</button><button data-v="1">Mid ⅓</button><button data-v="2">Final ⅓</button>
       </div>
     </section>
-    <section>
+    <section class="mvonly">
       <h3>Draw the formation as</h3>
       <div class="layers" id="layers">
         <label class="chk"><input type="checkbox" data-layer="dots" checked>Players<button class="info" data-explain="dots">i</button></label>
@@ -101,69 +105,44 @@
         <label class="chk"><input type="checkbox" data-layer="paths">Phase paths<button class="info" data-explain="paths">i</button></label>
       </div>
     </section>
-    <section>
+    <section class="mvonly">
       <h3>Labels</h3>
       <select id="labelSel">
         <option value="num">Shirt number</option><option value="name">Name</option><option value="role">Listed role</option>
         <option value="slot">Slot in formation</option><option value="none">None</option>
       </select>
     </section>
-    <section>
+    <section class="mvonly">
       <h3>Compare <button class="info" data-explain="pin" aria-label="About pinning">i</button></h3>
       <div class="row2"><button id="pinBtn" class="btn">Pin this shape</button><button id="clearPin" class="btn ghost">Clear</button></div>
       <p class="hint" id="pinHint">Pin a moment, then scrub: arrows show how each player has moved since.</p>
-    </section>
-    <section>
-      <h3>Notes &amp; export <button class="info" data-explain="notes" aria-label="About notes">i</button></h3>
-      <div class="noteform">
-        <select id="noteCat">
-          <option>Formation change</option><option>Build-up pattern</option><option>Press / block</option><option>Transition</option>
-          <option>Rest defence</option><option>Individual role</option><option>Set piece</option><option>Other</option>
-        </select>
-        <input id="noteText" type="text" placeholder="What did you see? (optional)">
-        <button id="noteAdd" class="btn">Tag this moment <kbd>T</kbd></button>
-      </div>
-      <div id="noteList" class="notelist"></div>
-      <div class="row2 wrap">
-        <button id="snapBtn" class="btn ghost">Pitch as PNG</button>
-        <button id="noteCsv" class="btn ghost">Notes CSV</button>
-        <button id="noteJson" class="btn ghost">Save notes</button>
-        <label class="btn ghost filebtn">Load notes<input type="file" id="noteLoad" accept=".json,application/json"></label>
-      </div>
-    </section>
-    <section>
-      <h3>Video sync <button class="info" data-explain="video" aria-label="About video sync">i</button></h3>
-      <label class="btn ghost filebtn full">Load match video…<input type="file" id="videoFile" accept="video/*"></label>
-      <div id="videoCtl" class="videoctl" hidden>
-        <div class="row2"><button id="sync1" class="btn ghost">Sync 1st half here</button><button id="sync2" class="btn ghost">Sync 2nd half here</button></div>
-        <label class="chk"><input type="checkbox" id="videoFollow" checked>Scrubbing moves the video</label>
-        <p class="hint" id="syncHint">Scrub the dashboard and the video to the same moment (kick-off is easiest), then press Sync for that half.</p>
-      </div>
+      <button id="snapBtn" class="btn ghost full">Save pitch as PNG</button>
     </section>
     <section class="keys">
       <h3>Keys</h3>
-      <p><kbd>Space</kbd> play · <kbd>←</kbd><kbd>→</kbd> 5 s · <kbd>Shift</kbd>+arrows 1 min · <kbd>P</kbd> pin · <kbd>T</kbd> tag · <kbd>1</kbd>–<kbd>9</kbd> layers</p>
+      <p><kbd>Space</kbd> play · <kbd>←</kbd><kbd>→</kbd> 5 s · <kbd>Shift</kbd>+arrows 1 min · <kbd>P</kbd> pin · <kbd>1</kbd>–<kbd>9</kbd> layers</p>
     </section>
   </aside>
 
   <section class="tab on" id="tab-match">
-    <div class="pitchwrap">
+    <div class="pitchwrap" data-view="match">
       <svg id="pitch" viewBox="-56 -38.5 112 77" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Pitch with team shapes"></svg>
+      <div class="viewstage" id="viewStage" hidden></div>
       <div class="notice" id="notice"></div>
-      <div class="cover" id="cover"></div>
-      <div class="dirnote"><span id="dirHome">Home</span> attack →</div>
-      <div class="videobox" id="videoBox" hidden>
-        <div class="vbar"><span>Video</span><button id="videoClose" class="x" aria-label="Close video">×</button></div>
-        <video id="video" controls playsinline></video>
-      </div>
+      <div class="cover mvonly" id="cover"></div>
+      <div class="dirnote mvonly"><span id="dirHome">Home</span> attack →</div>
+      <button class="viewtoggle mvonly" id="viewToggle" aria-label="Cycle between players, lines, or both"></button>
+      <div class="playerpop" id="playerPop" hidden></div>
     </div>
-    <aside class="stats" id="stats"></aside>
+    <aside class="stats" id="stats1"></aside>
+    <aside class="stats" id="stats2"></aside>
     <div class="timeline">
       <div class="playbar">
         <button id="playBtn" class="btn play" aria-label="Play">▶</button>
         <div class="seg small" id="speedSeg">
-          <button data-v="1">1×</button><button data-v="4" class="on">4×</button><button data-v="10">10×</button><button data-v="30">30×</button>
+          <button data-v="1" class="on">1×</button><button data-v="2">2×</button><button data-v="4">4×</button><button data-v="10">10×</button>
         </div>
+        <span class="timebox"><input id="timeInput" type="text" inputmode="numeric" placeholder="Go to 63:20" aria-label="Go to match time" autocomplete="off"><button id="timeGo" class="btn ghost small">Go</button></span>
         <span class="tlabel" id="tlLabel"></span>
         <button class="info" data-explain="timeline" aria-label="About the timeline">i</button>
         <label class="metricpick">Line chart
@@ -175,30 +154,12 @@
         </label>
       </div>
       <svg id="timeline" role="img" aria-label="Match timeline"></svg>
+      <div class="metricnote" id="metricNote"></div>
+      <div class="changelist" id="changeList"></div>
     </div>
   </section>
 
-  <section class="tab" id="tab-grid">
-    <div class="tabhead">
-      <div id="gridIntro"></div>
-      <div class="gridctl">
-        <div class="seg" id="gridTeam"><button data-v="1" class="on" id="gridHome">Home</button><button data-v="2" id="gridAway">Away</button></div>
-        <select id="gridRange">
-          <option value="full">Full match</option><option value="h1">First half</option><option value="h2">Second half</option>
-          <option value="before">Up to the cursor</option><option value="after">From the cursor on</option>
-        </select>
-      </div>
-    </div>
-    <div class="grid" id="grid"></div>
-  </section>
-
-  <section class="tab view" id="tab-zones"></section>
-  <section class="tab view" id="tab-morph"></section>
-  <section class="tab view" id="tab-flow"></section>
-  <section class="tab view" id="tab-ba"></section>
-  <section class="tab view" id="tab-turnovers"></section>
   <section class="tab view" id="tab-profile"></section>
-
   <section class="tab" id="tab-about">
     <div class="about" id="about"></div>
   </section>
@@ -212,6 +173,6 @@
 <script src="layers.js"></script>
 <script src="views.js"></script>
 <script src="tools.js"></script>
-<script>init(); initExtras();</script>
+<script>init(); initViews(); initExtras();</script>
 </body>
 </html>

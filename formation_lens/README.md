@@ -19,7 +19,12 @@ You don't need to run the pipeline: all 20 matches are already in `dashboard/dat
 Every view, layer and panel has an **(i) button** or an **"About this view"** box. Each one explains what the view shows, why a coach or scout would use it, and how to read it.
 
 ### Match view
-- Scrub through the match or play it at 1×, 4×, 10× or 30×. Playback skips stretches with no tracking.
+- **Layout:** pitch, home team card and away team card across the top; timeline, line-chart explanation and shape-change list underneath.
+- Opens in **Live** view: players at their real positions, with the formation identified from those positions.
+- Play at 1× (default), 2×, 4× or 10×, scrub the timeline, or type a time into the **Go to** box (`63:20`, `12`, `45+2:10`). Playback skips stretches with no tracking. Switching toggles never moves the time.
+- **Timeline ticks are clickable:** events (goals, shots, subs), the white shape-change markers and the minute labels each jump exactly to their moment.
+- **Players / lines thumbnail** (bottom-right of the pitch): click to cycle players + lines → players only → lines only.
+- **Click any player** (on the pitch or in a team card) for a popup with who he is, his listed position, the slot and line he is filling now, whether he is higher or deeper than his listed role, the lines he fills over the match, his phase path, and the "send him home" test.
 - **Positions:** Live, Average, or Shape (team-relative average, which keeps the formation sharp). In Shape mode, **Follow play** (on by default) centres the averaged formation on where the team is right now, so it moves with the match. **Live dots** show every player's real position under the averaged shape, and the ball is always live.
 - **Filters:** averaging window (15 s to 45 min), phase of play (SkillCorner's labels, from each team's view) and ball zone (own, middle or final third).
 - **Ways to draw the formation:** players, lines, template fit, network, block and size, territory, drift trails.
@@ -30,11 +35,9 @@ Every view, layer and panel has an **(i) button** or an **"About this view"** bo
   - **Rest defence:** players behind the ball against opponents ahead of it.
   - **Phase paths:** each player's route from out of possession through to the finish phase.
 - **Send him home:** click a player, then send him back to his defensive spot. The formation is re-fitted without his movement, which shows how much he alone shapes the team. Works for several players at once.
-- **Team cards:** formation probabilities, shape metrics, possession and phase mix, each player's listed role against the slot he is filling now, and the shape-change log.
-- **Timeline:** goals, shots, subs and red cards; possession and phase; a formation strip for each team every 10 s; detected shape changes; your notes; and a line chart of any shape metric.
-- **Pin and compare:** freeze a moment and see arrows of movement since.
-- **Notes and export:** tag moments (`T`), jump back to them, export notes as CSV, save and load notes files, and export the pitch as a PNG for slides or reports.
-- **Video sync:** load your own recording of the match. Press Sync once per half, then the video drives the dashboard and scrubbing moves the video. The open data has no video.
+- **Team cards** (in team colours): formation probabilities, shape metrics, possession and phase mix, and each player's listed role against the slot he is filling now. Rows are highlighted when a player is in a different line from his listed role.
+- **Timeline:** goals, shots, subs and red cards; possession and phase; a formation strip for each team every 10 s; detected shape changes; and a line chart of any shape metric, with a plain-language explanation of what its peaks and troughs mean.
+- **Pin and compare:** freeze a moment and see arrows of movement since. **Save pitch as PNG** exports the current view for slides or reports.
 
 ### Other tabs
 | Tab | What it shows |
@@ -48,7 +51,7 @@ Every view, layer and panel has an **(i) button** or an **"About this view"** bo
 | Team profile | Every match of one team, its typical shape in each phase, and a printable scouting page |
 | Method & data | Where the data comes from and how every number is calculated |
 
-Keys: `Space` play · `←` `→` 5 s · `Shift` + arrows 1 min · `P` pin · `T` tag · `1`–`9` drawing layers · `Esc` close info.
+Keys: `Space` play · `←` `→` 5 s · `Shift` + arrows 1 min · `P` pin · `1`–`9` drawing layers · `Esc` close info.
 
 ## Where the data comes from
 
@@ -86,3 +89,26 @@ To add matches SkillCorner publishes later, run `python pipeline/build_data.py`.
 - **Fixed:** Live mode now places players and the ball at the same instant, interpolated smoothly between tracking frames and never across a gap.
 - **Fixed:** playback now skips stretches with no tracking instead of freezing through them.
 - The data was checked and is consistent: the ball is a median 1.1 m from the player SkillCorner marks as having it, and players move about 2 m per second.
+
+## Changes in v2.2
+- The match view opens in Live mode at 1× speed. Speeds are now 1×, 2×, 4× and 10×.
+- New layout: pitch, home card and away card across the top; shape changes moved below the timeline.
+- Team cards are colour-matched to the players on the pitch, and rows are highlighted when a player is in an unusual line.
+- New player popup on the pitch; new players / lines / both thumbnail; fainter formation lines.
+- Go-to-time box; clickable event, shape-change and minute ticks on the timeline; plain-language explanation of the line chart.
+- Fixed: the team columns no longer scroll by themselves during playback. Controls no longer keep keyboard focus, so pressing Space after a click can't change the time.
+- Removed notes and video sync.
+
+## Changes in v3
+- **One screen for every time-based view.** Match view, Phase × zone, Zone map, Shape morph, Formation flow, Before / after and Turnovers now share the same timeline, filters, averaging window and team cards. The tabs only change what is drawn in the pitch area, and each view updates live as you scrub or play:
+  - Phase × zone: the team's shape in each phase and ball third over the averaging window up to the cursor, with the current phase and zone outlined.
+  - Zone map: formation, fit and share of time per ball zone over the window and phase filter, following the live ball.
+  - Shape morph: each team glides into its typical shape for the phase it is in right now.
+  - Formation flow: a live map of phase → formation → next phase, building up over the window, with the current phase ringed.
+  - Before / after: the window before the cursor against the window after it, with buttons to jump between subs, goals and shape changes.
+  - Turnovers: the most recent lost ball frozen on the pitch, with statistics for the window and every turnover marked on the timeline.
+  - Team profile and Method stay as separate pages.
+- **Filters as clips:** choose a phase (for example build-up) or ball zone, and the timeline greys out everything else. Play runs through the clips back to back, and clicking a greyed stretch jumps to the start of the next clip. Changing a filter never moves the cursor.
+- **Smoothed** replaces Shape: each player's team-relative position averaged over the last 5–60 s (slider), centred on the team now, so it moves with play.
+- **Fits a 100% browser window:** text sizes to the space available, so both team cards show in full without scrolling on common laptop and desktop windows (1366×700 and up). Fixed the layout that hid the pitch on narrower windows.
+- The role table no longer shifts as the numbers above it change. Players in a different line from their listed role are marked in green in the table and on the pitch, the same way. The selected player is ringed in white.
